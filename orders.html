@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đơn hàng của tôi</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <!-- Thêm Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <link rel="stylesheet" href="styles/orders.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header Section -->
+        <header class="order-header">
+            <h1><i class="fas fa-clipboard-list"></i> Đơn hàng của <span id="customer-name"></span></h1>
+            <div class="filter-orders">
+               <select id="status-filter" class="filter-select">
+    <option value="all">Tất cả đơn hàng</option>
+    <option value="pending">Chờ xử lý</option>
+    <option value="processing">Đang xử lý</option>
+    <option value="shipping">Đang giao hàng</option>
+    <option value="completed">Đã hoàn thành</option>
+    <option value="cancelled">Đã hủy</option>
+</select>
+                <button id="search-btn" class="search-btn"><i class="fas fa-search"></i></button>
+            </div>
+        </header>
+
+        <!-- Order List Section -->
+        <div class="order-list" id="order-list">
+            <!-- No Orders Message -->
+            <div class="no-orders">
+                <i class="fas fa-box-open"></i>
+                <p>Bạn chưa có đơn hàng nào</p>
+                <a href="/" class="btn">Tiếp tục mua sắm</a>
+            </div>
+        </div>
+
+        <!-- Loading Modal -->
+        <div id="loading-modal" class="modal">
+            <div class="modal-content" style="text-align: center; background: transparent; box-shadow: none;">
+                <div class="loading-spinner">
+                    <i class="fas fa-spinner fa-spin fa-3x"></i>
+                    <p>Đang tải đơn hàng...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Order Detail Modal -->
+        <div id="order-detail-modal" class="modal">
+            <div class="modal-content">
+                <span class="close-modal">×</span>
+                <div class="modal-header">
+                    <h2>Chi tiết đơn hàng <span id="order-id"></span></h2>
+                    <div class="order-status-badge" id="order-status"></div>
+                </div>
+
+                <div class="order-detail-body">
+                    <!-- Order Information -->
+                    <div class="order-info-section">
+                        <h3><i class="fas fa-info-circle"></i> Thông tin đơn hàng</h3>
+                        <div class="info-grid">
+                            <div>
+                                <p><strong>Ngày đặt:</strong> <span id="order-date"></span></p>
+                                <p><strong>Tổng tiền:</strong> <span id="order-total"></span></p>
+                            </div>
+                            <div>
+                                <p><strong>Phương thức thanh toán:</strong> <span id="payment-method"></span></p>
+                                <p><strong>Trạng thái thanh toán:</strong> <span id="payment-status"></span></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Shipping Information -->
+                    <div class="shipping-info-section">
+                        <h3><i class="fas fa-truck"></i> Thông tin giao hàng</h3>
+                        <p><strong>Người nhận:</strong> <span id="receiver-name"></span></p>
+                        <p><strong>SĐT:</strong> <span id="receiver-phone"></span></p>
+                        <p><strong>Địa chỉ:</strong> <span id="shipping-address"></span></p>
+                        <p><strong>Ghi chú:</strong> <span id="order-notes"></span></p>
+                    </div>
+
+                    <!-- Delivery Map Section -->
+                    <div class="delivery-map-section">
+                        <h3><i class="fas fa-map-marker-alt"></i> Thông tin giao hàng trên bản đồ</h3>
+                        <div id="delivery-map" style="height: 300px; width: 100%;"></div>
+                        <p><strong>Khoảng cách:</strong> <span id="distance-info">Đang tải...</span></p>
+                        <p><strong>Thời gian dự kiến:</strong> <span id="duration-info">Đang tải...</span></p>
+                    </div>
+
+                    <!-- Order Items -->
+                    <div class="order-items-section">
+                        <h3><i class="fas fa-shopping-basket"></i> Sản phẩm đã đặt</h3>
+                        <div class="order-items" id="order-items"></div>
+                    </div>
+                </div>
+
+                <!-- Modal Actions -->
+                <div class="modal-actions">
+                    <div class="confirmation-actions">
+                        <button class="btn print-btn" onclick="window.print()">
+                            <i class="fas fa-print"></i> In hóa đơn
+                        </button>
+                        <button id="cancel-order-btn" class="btn cancel-btn" data-order-id="">
+                            Hủy đơn hàng
+                        </button>
+                        <a href="orders.html" class="btn home-btn">
+                            <i class="fas fa-home"></i> Về trang chủ
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Floating Chat Button -->
+        <div id="chat-floating-btn" class="chat-floating-btn">
+            <i class="fas fa-comments"></i>
+            <span>Hỗ trợ</span>
+        </div>
+
+        <!-- Chat Popup -->
+        <div id="chat-popup" class="chat-popup">
+            <div class="chat-popup-header">
+                <h3><i class="fas fa-headset"></i> Hỗ trợ khách hàng</h3>
+                <button class="close-chat-btn" id="close-chat-btn">×</button>
+            </div>
+            <div class="chat-popup-body">
+                <div class="chat-messages" id="chat-messages">
+                    <!-- Tin nhắn sẽ hiển thị ở đây -->
+                </div>
+                <div class="chat-input-area">
+                    <input type="text" id="chat-message-input" placeholder="Nhập tin nhắn của bạn...">
+                    <button id="send-chat-message-btn"><i class="fas fa-paper-plane"></i></button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal xác nhận hủy đơn hàng (Thêm mới) -->
+        <div id="cancel-order-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>Xác nhận hủy đơn hàng</h2>
+                    <span class="close-modal-cancel">×</span>
+                </div>
+                <div class="modal-body">
+                    <p>Bạn có chắc chắn muốn hủy đơn hàng này không?</p>
+                    <div class="reason-input">
+                        <label for="cancel-reason">Lý do hủy (tùy chọn):</label>
+                        <textarea id="cancel-reason" placeholder="Nhập lý do hủy đơn hàng..." rows="3"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button id="confirm-cancel-btn" class="btn confirm-btn">Xác nhận</button>
+                    <button id="cancel-cancel-btn" class="btn cancel-btn">Hủy</button>
+                </div>
+            </div>
+        </div>
+    </div>
+<!-- ✅ Thêm các element bị thiếu vào form hoàn tiền -->
+
+<!-- Thay thế modal vnpay-refund-modal bằng code sau: -->
+
+<div id="vnpay-refund-modal" class="modal">
+  <div class="modal-content refund-modal-content">
+    <!-- ✅ THÊM HEADER -->
+    <div class="refund-modal-header">
+      <div class="refund-icon">
+        <i class="fas fa-exclamation-triangle"></i>
+      </div>
+      <h2>Xác nhận hủy đơn hàng VNPay</h2>
+      <span class="close-modal" onclick="closeRefundModal()">&times;</span>
+    </div>
+
+    <!-- Body -->
+    <div class="refund-modal-body">
+      <!-- Thông tin đơn hàng -->
+      <div class="order-summary-section">
+        <h3><i class="fas fa-receipt"></i> Thông tin đơn hàng</h3>
+        <div class="order-summary-grid">
+          <div class="summary-item">
+            <span class="label">Mã đơn hàng:</span>
+            <span class="value" id="refund-order-id">#12345</span>
+          </div>
+          <div class="summary-item">
+            <span class="label">Tổng tiền:</span>
+            <span class="value price" id="refund-order-total">450.000đ</span>
+          </div>
+          <div class="summary-item">
+            <span class="label">Đã thanh toán:</span>
+            <span class="value payment-method">VNPay</span>
+          </div>
+          <div class="summary-item">
+            <span class="label">Trạng thái:</span>
+            <span class="value status-paid">Đã thanh toán</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Form hoàn tiền -->
+      <form id="refund-form" class="refund-form">
+        <!-- Loại hoàn tiền -->
+        <div class="form-section">
+          <h3><i class="fas fa-undo-alt"></i> Thông tin hoàn tiền</h3>
+          
+          <div class="form-group">
+            <label for="refund-type">Loại hoàn tiền:</label>
+            <select id="refund-type" name="refundType" required>
+              <option value="full">Hoàn tiền toàn bộ</option>
+              <option value="partial">Hoàn tiền một phần</option>
+            </select>
+          </div>
+
+          <div class="form-group" id="partial-amount-group" style="display: none;">
+            <label for="refund-amount">Số tiền hoàn:</label>
+            <div class="amount-input-group">
+              <input type="number" id="refund-amount" name="refundAmount" 
+                     placeholder="Nhập số tiền cần hoàn" min="1000">
+              <span class="currency">đ</span>
+            </div>
+            <small class="help-text">Tối thiểu 1.000đ</small>
+          </div>
+        </div>
+
+        <!-- ✅ SỬA ID: cancel-reason-select thay vì cancel-reason -->
+        <div class="form-section">
+          <h3><i class="fas fa-comment-alt"></i> Lý do hủy đơn hàng</h3>
+          
+          <div class="form-group">
+            <label for="cancel-reason-select">Chọn lý do:</label>
+            <select id="cancel-reason-select" name="cancelReason" required>
+              <option value="">-- Chọn lý do hủy --</option>
+              <option value="changed-mind">Thay đổi ý định mua hàng</option>
+              <option value="found-better-price">Tìm được giá tốt hơn ở nơi khác</option>
+              <option value="delivery-too-long">Thời gian giao hàng quá lâu</option>
+              <option value="wrong-product">Đặt nhầm sản phẩm</option>
+              <option value="financial-issue">Vấn đề tài chính</option>
+              <option value="other">Lý do khác</option>
+            </select>
+          </div>
+
+          <div class="form-group" id="other-reason-group" style="display: none;">
+            <label for="other-reason-detail">Chi tiết lý do:</label>
+            <textarea id="other-reason-detail" name="otherReasonDetail" 
+                      placeholder="Vui lòng mô tả chi tiết lý do hủy đơn hàng..." 
+                      rows="3" maxlength="500"></textarea>
+            <small class="char-count">0/500 ký tự</small>
+          </div>
+        </div>
+
+        <!-- Xác nhận -->
+        <div class="form-section">
+          <div class="form-group">
+            <label class="checkbox-label">
+              <input type="checkbox" id="confirm-bank-info" name="confirmBankInfo" required>
+              <span class="checkmark"></span>
+              Tôi xác nhận thông tin tài khoản/thẻ nhận tiền hoàn trả là chính xác
+            </label>
+          </div>
+          
+          <div class="form-group">
+            <label class="checkbox-label">
+              <input type="checkbox" id="agree-terms" name="agreeTerms" required>
+              <span class="checkmark"></span>
+              Tôi đồng ý với chính sách hoàn tiền và hiểu rằng việc hủy đơn hàng này không thể hoàn tác
+            </label>
+          </div>
+        </div>
+      </form>
+    </div>
+
+   <!-- Thay thế phần footer của modal refund -->
+<div class="refund-modal-footer">
+  <div class="footer-summary">
+    <div class="total-refund">
+      <span class="label">Số tiền sẽ hoàn:</span>
+      <span class="amount" id="total-refund-display">0đ</span>
+    </div>
+    <div class="estimated-time">
+      <i class="fas fa-clock"></i>
+      <span>Dự kiến hoàn tiền: 1-3 ngày làm việc</span>
+    </div>
+  </div>
+
+  <!-- ✅ THÊM FORM THÔNG TIN NGÂN HÀNG -->
+  <div class="bank-info-section">
+    <h3><i class="fas fa-university"></i> Thông tin tài khoản nhận hoàn tiền</h3>
+    
+    <div class="form-group">
+      <label for="bank-account">Số tài khoản <span class="required">*</span></label>
+      <input type="text" id="bank-account" name="bankAccount" 
+             placeholder="Nhập số tài khoản ngân hàng" 
+             pattern="[0-9]{8,20}" maxlength="20" required>
+      <small class="help-text">Chỉ nhập số, từ 8-20 chữ số</small>
+    </div>
+
+    <div class="form-group">
+      <label for="bank-name">Tên ngân hàng <span class="required">*</span></label>
+      <select id="bank-name" name="bankName" required>
+        <option value="">-- Chọn ngân hàng --</option>
+        <option value="Vietcombank">Vietcombank (VCB)</option>
+        <option value="VietinBank">VietinBank (CTG)</option>
+        <option value="BIDV">BIDV</option>
+        <option value="Agribank">Agribank</option>
+        <option value="Techcombank">Techcombank (TCB)</option>
+        <option value="ACB">ACB</option>
+        <option value="MBBank">MBBank (MB)</option>
+        <option value="TPBank">TPBank</option>
+        <option value="SHB">SHB</option>
+        <option value="VPBank">VPBank</option>
+        <option value="other">Ngân hàng khác</option>
+      </select>
+    </div>
+
+    <div class="form-group" id="other-bank-group" style="display: none;">
+      <label for="other-bank-name">Tên ngân hàng khác</label>
+      <input type="text" id="other-bank-name" placeholder="Nhập tên ngân hàng" maxlength="100">
+    </div>
+
+    <div class="form-group">
+      <label for="account-holder">Tên chủ tài khoản <span class="required">*</span></label>
+      <input type="text" id="account-holder" name="accountHolder" 
+             placeholder="Nhập đúng tên chủ tài khoản" 
+             maxlength="100" required>
+      <small class="help-text">Phải trùng với tên trên thẻ/sổ tiết kiệm</small>
+    </div>
+
+    <div class="form-group">
+      <label for="bank-branch">Chi nhánh (tùy chọn)</label>
+      <input type="text" id="bank-branch" name="bankBranch" 
+             placeholder="Ví dụ: Chi nhánh Quận 1, TP.HCM" maxlength="200">
+    </div>
+  </div>
+
+  <div class="action-buttons">
+    <button type="button" class="btn btn-secondary" onclick="closeRefundModal()">
+      <i class="fas fa-times"></i> Hủy bỏ
+    </button>
+    <button type="button" class="btn btn-danger" id="confirm-refund-btn" disabled>
+      <i class="fas fa-check"></i> Xác nhận hủy đơn & hoàn tiền
+    </button>
+  </div>
+</div>
+  </div>
+</div>
+    <!-- Thêm Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="js/orders.js"></script>
+    <script>
+// ✅ DEBUG FUNCTIONS
+function debugRefundModal() {
+    console.log('🔍 Debugging refund modal...');
+    
+    const elements = {
+        modal: document.getElementById('vnpay-refund-modal'),
+        form: document.getElementById('refund-form'),
+        confirmBtn: document.getElementById('confirm-refund-btn'),
+        refundType: document.getElementById('refund-type'),
+        cancelReason: document.getElementById('cancel-reason-select'),
+        confirmBankInfo: document.getElementById('confirm-bank-info'),
+        agreeTerms: document.getElementById('agree-terms')
+    };
+    
+    console.log('📋 Elements status:');
+    Object.entries(elements).forEach(([name, el]) => {
+        console.log(`  ${name}:`, el ? '✅ Found' : '❌ Missing');
+        if (name === 'confirmBtn' && el) {
+            console.log(`    - Disabled: ${el.disabled}`);
+            console.log(`    - innerHTML: ${el.innerHTML}`);
+        }
+    });
+    
+    if (elements.confirmBtn) {
+        console.log('🔘 Testing button click...');
+        elements.confirmBtn.addEventListener('click', function() {
+            console.log('🔥 Button clicked!');
+        });
+    }
+}
+
+// Auto run debug after page load
+setTimeout(() => {
+    console.log('🚀 Auto-running debug...');
+    debugRefundModal();
+}, 3000);
+
+// Manual debug function
+window.debugRefund = debugRefundModal;
+</script>
+</body>
+</html>

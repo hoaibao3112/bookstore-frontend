@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kết quả thanh toán | Bookstore</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="styles/order-confirmation.css">
+</head>
+<body>
+    <div class="container">
+        <div id="result-content">
+            <div class="loading">
+                <i class="fas fa-spinner spinner" style="font-size: 40px; margin-bottom: 10px;"></i>
+                <h2 style="font-size: 1.2rem;">Đang xử lý...</h2>
+                <p style="font-size: 12px;">Vui lòng chờ...</p>
+            </div>
+        </div>
+        
+        <div class="btn-group">
+            <a href="index.html" class="btn btn-primary">
+                <i class="fas fa-home"></i> Trang chủ
+            </a>
+            <a href="book.html" class="btn btn-secondary">
+                <i class="fas fa-shopping-cart"></i> Mua sắm
+            </a>
+            <a href="#" id="view-orders-btn" class="btn btn-success" style="display: none;">
+                <i class="fas fa-list"></i> Đơn hàng
+            </a>
+        </div>
+    </div>
+
+    <script src="js/order-confirmation.js"></script>
+</body>
+</html>

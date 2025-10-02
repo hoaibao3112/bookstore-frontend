@@ -1,0 +1,30 @@
+{
+  "name": "bookstore-frontend",
+  "version": "1.0.0",
+  "description": "Frontend cho ứng dụng bán sách online",
+  "main": "index.html",
+  "scripts": {
+    "start": "live-server --port=3000",
+    "build": "echo 'No build process needed for static HTML'",
+    "deploy": "gh-pages -d ."
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/YOUR_USERNAME/bookstore-frontend.git"
+  },
+  "keywords": [
+    "bookstore",
+    "frontend",
+    "javascript",
+    "html",
+    "css",
+    "github-pages"
+  ],
+  "author": "Your Name",
+  "license": "MIT",
+  "devDependencies": {
+    "gh-pages": "^6.0.0",
+    "live-server": "^1.2.2"
+  },
+  "homepage": "https://YOUR_USERNAME.github.io/bookstore-frontend"
+}
