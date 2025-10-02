@@ -4,8 +4,8 @@ Frontend của ứng dụng bán sách online được phát triển bằng HTML
 
 ## 🚀 Demo
 
-- **Live Demo:** [https://YOUR_USERNAME.github.io/bookstore-frontend](https://YOUR_USERNAME.github.io/bookstore-frontend)
-- **Backend API:** [Repository Backend](https://github.com/YOUR_USERNAME/bookstore-backend)
+- **Live Demo:** [https://hoaibao3112.github.io/bookstore-frontend](https://hoaibao3112.github.io/bookstore-frontend)
+- **Backend API:** [Repository Backend](https://github.com/hoaibao3112/bookstore-backend)
 
 ## ✨ Tính năng chính
 
@@ -79,7 +79,7 @@ bookstore-frontend/
 
 ### 1. Clone repository
 ```bash
-git clone https://github.com/YOUR_USERNAME/bookstore-frontend.git
+git clone https://github.com/hoaibao3112/bookstore-frontend.git
 cd bookstore-frontend
 ```
 
